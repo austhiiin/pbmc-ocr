@@ -1,19 +1,17 @@
 @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap');
 
 :root {
-  --bg:        #0F1117;
-  --surface:   #1A1D27;
-  --surface2:  #21253A;
-  --accent:    #6C63FF;
-  --accent-dim:#6C63FF22;
-  --accent-glow: #6C63FF44;
-  --text:      #F0F0F0;
-  --muted:     #6B7280;
-  --border:    #2A2D3A;
-  --error:     #F87171;
-  --error-bg:  #F8717115;
-  --success:   #34D399;
-  --radius:    12px;
+  --bg:          #F0F4F0;  /* light green-tinted page background */
+  --surface:     #FFFFFF;  /* card background */
+  --surface2:    #F5F7F5;  /* input background */
+  --accent:      #1DB954;  /* primary green (from the site) */
+  --accent-dim:  #1DB95422; /* green focus ring */
+  --accent-glow: #1DB95433; /* green button glow */
+  --text:        #0D1F0D;  /* deep dark green — readable */
+  --muted:       #5A7A5A;  /* muted green-gray */
+  --border:      #D4E4D4;  /* soft green border */
+  --error:       #E53E3E;  /* error text */
+  --error-bg:    #E53E3E15; /* error background */
 }
 
 /* ── Page ── */
@@ -39,7 +37,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(circle, #2A2D3A 1px, transparent 1px);
+  background-image: radial-gradient(circle, #C8D8C8 1px, transparent 1px);
   background-size: 28px 28px;
   opacity: 0.5;
   pointer-events: none;
