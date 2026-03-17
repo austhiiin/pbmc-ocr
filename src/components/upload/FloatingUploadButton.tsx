@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import UploadModal from "./UploadModal";
 import { useUpload } from "../../hooks/useUpload";
+import { toast } from "react-hot-toast";
 import "../../styles/upload.css";
 
 const PlusIcon: React.FC = () => (
@@ -24,8 +25,6 @@ const CameraIcon: React.FC = () => (
   </svg>
 );
 
-const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-
 const FloatingUploadButton: React.FC = () => {
   const [isOpen, setIsOpen] = useState<boolean>(false);
 
@@ -47,12 +46,14 @@ const FloatingUploadButton: React.FC = () => {
     else triggerCameraInput();
   };
 
-  const handleModalUpload = async (): Promise<void> => {
-    const result = await handleUpload();
-    if (result) {
-      // future: pass result to parent or context
-    }
-  };
+  const handleModalUpload = async (): Promise<boolean> => {
+  const result = await handleUpload();
+  if (result !== null) {
+    toast.success("Receipt uploaded successfully!");
+    return true;
+  }
+  return false;
+};
 
   return (
     <>
@@ -81,12 +82,10 @@ const FloatingUploadButton: React.FC = () => {
       <div className="fab-container">
         {isOpen && (
           <div className="fab-menu">
-            { !isMobile && (
             <button className="fab-option" onClick={() => handleOptionClick("camera")}>
               <span className="fab-option-icon"><CameraIcon /></span>
               <span className="fab-option-label">Take a Photo</span>
             </button>
-            )}
             <button className="fab-option" onClick={() => handleOptionClick("file")}>
               <span className="fab-option-icon"><FileIcon /></span>
               <span className="fab-option-label">Upload File</span>
