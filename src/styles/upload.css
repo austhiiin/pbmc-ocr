@@ -334,3 +334,182 @@
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
+
+/* ── Processing Status ── */
+.processing-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 0 4px;
+  text-align: center;
+}
+
+.processing-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+  position: relative;
+  background: var(--accent-dim);
+  color: var(--accent-dark);
+  transition: background 0.3s, color 0.3s;
+}
+
+.processing-icon.done {
+  background: var(--accent-dim);
+  color: var(--accent-dark);
+}
+
+.processing-icon.failed {
+  background: #FEE2E2;
+  color: #DC2626;
+}
+
+.icon-pulse {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  animation: iconPulse 1.4s ease infinite;
+}
+
+@keyframes iconPulse {
+  0%   { transform: scale(1);    opacity: 0.8; }
+  50%  { transform: scale(1.12); opacity: 0.3; }
+  100% { transform: scale(1);    opacity: 0.8; }
+}
+
+.processing-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 6px;
+  letter-spacing: -0.2px;
+}
+
+.processing-subtitle {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 24px;
+  max-width: 280px;
+  line-height: 1.5;
+}
+
+/* ── Steps ── */
+.processing-steps {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.processing-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: var(--surface2);
+  transition: all 0.3s ease;
+}
+
+.processing-step.active {
+  background: var(--accent-dim);
+  border-color: rgba(29, 185, 84, 0.2);
+}
+
+.processing-step.done {
+  background: var(--surface2);
+  opacity: 0.7;
+}
+
+.processing-step.failed {
+  background: #FEE2E2;
+  border-color: rgba(220, 38, 38, 0.2);
+}
+
+.step-indicator {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  color: var(--muted);
+  transition: all 0.3s;
+}
+
+.processing-step.active .step-indicator {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+
+.processing-step.done .step-indicator {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+
+.processing-step.failed .step-indicator {
+  background: #DC2626;
+  border-color: #DC2626;
+  color: white;
+}
+
+.step-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--border);
+  display: block;
+}
+
+.step-spinner {
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid rgba(255,255,255,0.4);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: block;
+}
+
+.step-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+}
+
+.processing-step.pending .step-label {
+  color: var(--muted);
+}
+
+/* ── Retry button ── */
+.btn-retry {
+  margin-top: 16px;
+  padding: 10px 28px;
+  border: 1.5px solid var(--accent);
+  border-radius: 10px;
+  background: none;
+  color: var(--accent-dark);
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.btn-retry:hover {
+  background: var(--accent-dim);
+}
