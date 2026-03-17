@@ -31,10 +31,8 @@ export const useAuth = (): UseAuthReturn => {
     setError(null);
     try {
       const { user, token } = await mockLogin({ email, password });
-      if (remember) {
-        saveSession(token, user);
-      }
-      return { success: true, user, token };
+saveSession(token, user, remember);
+return { success: true, user, token };
     } catch (err) {
       const message = err instanceof Error ? err.message : "An error occurred.";
       setError(message);
