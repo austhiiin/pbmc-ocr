@@ -1,6 +1,7 @@
 import { Route, Routes, BrowserRouter, Navigate } from "react-router-dom"
 import LoginPage from "./pages/LoginPage"
 import { DashboardPage, CompaniesPage, AuditLogPage } from "./pages/index"
+import ReceiptReviewPage from "./pages/ReceiptReviewPage"
 import { isAuthenticated } from "./utils/storage"
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
@@ -15,6 +16,7 @@ function App() {
         <Routes>
           <Route path="/" element={<LoginPage />} />
           <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
+          <Route path="/receipts/:id" element={<ProtectedRoute><ReceiptReviewPage /></ProtectedRoute>} />
           <Route path="/companies" element={<ProtectedRoute><CompaniesPage /></ProtectedRoute>} />
           <Route path="/audit-log" element={<ProtectedRoute><AuditLogPage /></ProtectedRoute>} />
           <Route path="*" element={<Navigate to="/" replace />} />
