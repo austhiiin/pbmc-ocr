@@ -4,8 +4,6 @@ import "../styles/auth.css";
 interface LoginFormProps {
   onSubmit: (credentials: { email: string; password: string; remember: boolean }) => void;
   loading: boolean;
-  error: string | null;
-  onClearError: () => void;
 }
 
 interface EyeIconProps {
@@ -29,7 +27,7 @@ const EyeIcon: React.FC<EyeIconProps> = ({ open }) => (
   </svg>
 );
 
-const LoginForm: React.FC<LoginFormProps> = ({ onSubmit, loading, error, onClearError }) => {
+const LoginForm: React.FC<LoginFormProps> = ({ onSubmit, loading }) => {
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
   const [remember, setRemember] = useState<boolean>(false);
@@ -43,13 +41,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ onSubmit, loading, error, onClear
 
   return (
     <form className="login-form" onSubmit={handleSubmit} noValidate>
-      {error && (
-        <div className="login-error" role="alert">
-          <span className="error-dot" />
-          {error}
-          <button className="error-dismiss" onClick={onClearError} type="button">✕</button>
-        </div>
-      )}
+      
 
       <div className={`form-group ${focused === "email" ? "focused" : ""}`}>
         <label className="form-label" htmlFor="email">EMAIL ADDRESS</label>
