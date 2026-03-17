@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Sidebar, { NavPage } from "./Sidebar";
+import FloatingUploadButton from "../upload/FloatingUploadButton";
 import { clearSession, getUser } from "../../utils/storage";
 import "../../styles/layout.css";
 
@@ -36,6 +37,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, activePage }) => {
       />
       <main className={`main-content ${isCollapsed ? "collapsed" : ""}`}>
         {children}
+        <FloatingUploadButton />
       </main>
     </div>
   );
