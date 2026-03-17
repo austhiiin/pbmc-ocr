@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import "../styles/auth.css";
+import "../../styles/auth.css";
 
 interface LoginFormProps {
   onSubmit: (credentials: { email: string; password: string; remember: boolean }) => void;

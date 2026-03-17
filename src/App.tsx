@@ -1,14 +1,23 @@
-import { Route, Routes, BrowserRouter } from "react-router-dom"
+import { Route, Routes, BrowserRouter, Navigate } from "react-router-dom"
 import LoginPage from "./pages/LoginPage"
+import { DashboardPage, CompaniesPage, AuditLogPage } from "./pages/index"
+import { isAuthenticated } from "./utils/storage"
+
+const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
+  if (!isAuthenticated()) return <Navigate to="/" replace />
+  return <>{children}</>
+}
 
 function App() {
-
-
   return (
     <>
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<LoginPage />} />
+          <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
+          <Route path="/companies" element={<ProtectedRoute><CompaniesPage /></ProtectedRoute>} />
+          <Route path="/audit-log" element={<ProtectedRoute><AuditLogPage /></ProtectedRoute>} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
     </>

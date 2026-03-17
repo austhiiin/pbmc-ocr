@@ -4,7 +4,7 @@ import { Toaster, toast } from "react-hot-toast";
 import LoginFormHeader from "../components/auth/LoginFormHeader";
 import LoginForm from "../components/auth/LoginForm";
 import { useAuth } from "../hooks/useAuth";
-import "../components/styles/auth.css";
+import "../styles/auth.css";
 
 const LoginPage: React.FC = () => {
   const navigate = useNavigate();
