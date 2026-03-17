@@ -45,21 +45,19 @@ export const useUpload = (): UseUploadReturn => {
   };
 
   const handleUpload = async (): Promise<UploadResponse | null> => {
-    if (!selectedFile) return null;
-    setUploading(true);
-    try {
-      const response = await mockUpload(selectedFile);
-      toast.success("Receipt uploaded successfully!");
-      setSelectedFile(null);
-      return response;
-    } catch (err) {
-      const message = err instanceof Error ? err.message : "Upload failed.";
-      toast.error(message);
-      return null;
-    } finally {
-      setUploading(false);
-    }
-  };
+  if (!selectedFile) return null;
+  setUploading(true);
+  try {
+    const response = await mockUpload(selectedFile);
+    return response;
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Upload failed.";
+    toast.error(message);
+    return null;
+  } finally {
+    setUploading(false);
+  }
+};
 
   const handleClear = (): void => {
     setSelectedFile(null);
