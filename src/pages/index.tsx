@@ -1,18 +1,7 @@
 import React from "react";
 import MainLayout from "../components/layouts/MainLayout";
 
-export const DashboardPage: React.FC = () => (
-  <MainLayout activePage="dashboard">
-    <div className="page-header">
-      <h1 className="page-title">Dashboard</h1>
-      <p className="page-subtitle">Overview of your receipt processing activity</p>
-    </div>
-    <div className="page-placeholder">
-      <div className="placeholder-icon">📊</div>
-      <p>Dashboard content coming soon</p>
-    </div>
-  </MainLayout>
-);
+export { default as DashboardPage } from "./DashboardPage";
 
 export const CompaniesPage: React.FC = () => (
   <MainLayout activePage="companies">

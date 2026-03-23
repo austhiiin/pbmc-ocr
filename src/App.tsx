@@ -1,6 +1,7 @@
 import { Route, Routes, BrowserRouter, Navigate } from "react-router-dom"
 import LoginPage from "./pages/LoginPage"
-import { DashboardPage, AuditLogPage } from "./pages/index"
+import { AuditLogPage } from "./pages/index"
+import DashboardPage from "./pages/DashboardPage"
 import CompaniesPage from "./pages/CompaniesPage"
 import CompanyReceiptsPage from "./pages/CompanyReceiptsPage"
 import ReceiptReviewPage from "./pages/ReceiptReviewPage"
