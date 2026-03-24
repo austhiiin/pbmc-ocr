@@ -8,6 +8,7 @@ import BulkUploadButton from "../components/companies/BulkUploadButton";
 import { useCompanyReceipts } from "../hooks/useCompanyReceipts";
 import { useBulkUpload } from "../hooks/useBulkUpload";
 import { exportToExcel, exportToGoogleSheets } from "../utils/exportUtils";
+import { useUploadQueue } from "../context/UploadQueueContext";
 import "../styles/companies.css";
 
 const BackIcon: React.FC = () => (
@@ -28,9 +29,13 @@ const CompanyReceiptsPage: React.FC = () => {
     setSearch, setDateFrom, setDateTo, clearFilters,
   } = useCompanyReceipts(companyId);
 
-  const { pendingReceipts, handleFilesSelected } = useBulkUpload();
+  const { handleFilesSelected } = useBulkUpload();
+  const { pendingReceipts } = useUploadQueue();
 
-  const mergedReceipts = [...pendingReceipts, ...filtered];
+  const mergedReceipts = [
+  ...pendingReceipts.filter((r) => r.companyId === companyId),
+  ...filtered,
+];
 
 const handleExcelExport = async (): Promise<void> => {
   if (!filtered.length) { toast.error("No data to export."); return; }
