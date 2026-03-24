@@ -9,6 +9,7 @@ type TableReceipt = CompanyReceipt & { status?: ReceiptStatus; isNew?: boolean }
 interface CompanyReceiptTableProps {
   receipts: (CompanyReceipt | PendingReceipt)[];
   loading: boolean;
+  onRowClick?: (receipt: CompanyReceipt | PendingReceipt) => void;
 }
 
 const fmt = (n: number) =>
@@ -17,7 +18,7 @@ const fmt = (n: number) =>
 const confClass = (c: number) =>
   c >= 85 ? "conf-high" : c >= 70 ? "conf-medium" : "conf-low";
 
-const CompanyReceiptTable: React.FC<CompanyReceiptTableProps> = ({ receipts, loading }) => {
+const CompanyReceiptTable: React.FC<CompanyReceiptTableProps> = ({ receipts, loading, onRowClick }) => {
   return (
     <div className="table-container">
       <div className="table-scroll">
@@ -76,7 +77,14 @@ const CompanyReceiptTable: React.FC<CompanyReceiptTableProps> = ({ receipts, loa
                 const status: ReceiptStatus = rec.status ?? "complete";
                 const isNew = rec.isNew ?? false;
                 return (
-                <tr key={rec.id} style={isNew ? { background: "var(--accent-dim)" } : undefined}>
+                <tr
+  key={rec.id}
+  style={{
+    ...(isNew ? { background: "var(--accent-dim)" } : {}),
+    ...(status === "complete" ? { cursor: "pointer" } : {}),
+  }}
+  onClick={() => status === "complete" && onRowClick?.(r)}
+>
                   <td>
                     <ReceiptStatusBadge status={status} />
                   </td>
