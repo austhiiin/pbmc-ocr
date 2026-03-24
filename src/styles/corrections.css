@@ -1,0 +1,120 @@
+/* ── Field badge ── */
+.field-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: 'Syne', sans-serif;
+  background: #EFF6FF;
+  color: #1D4ED8;
+  white-space: nowrap;
+}
+
+/* ── Value diff ── */
+.value-original {
+  font-size: 12px;
+  color: #DC2626;
+  background: #FEF2F2;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-family: 'DM Sans', sans-serif;
+  text-decoration: line-through;
+  opacity: 0.8;
+}
+
+.value-diff {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.diff-arrow {
+  color: var(--muted);
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.value-corrected {
+  font-size: 12px;
+  color: var(--accent-dark);
+  background: var(--accent-dim);
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 500;
+}
+
+/* ── Critical row ── */
+.correction-row-critical {
+  background: #FFFBF5 !important;
+}
+
+.correction-row-critical:hover {
+  background: #FFF7ED !important;
+}
+
+/* ── Corrected by ── */
+.corrected-by {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.corrector-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #EFF6FF;
+  border: 1.5px solid #BFDBFE;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: #1D4ED8;
+  font-family: 'Syne', sans-serif;
+  flex-shrink: 0;
+}
+
+/* ── Summary strip ── */
+.corrections-summary {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 20px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.summary-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.summary-stat-value {
+  font-family: 'Syne', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.3px;
+}
+
+.summary-stat-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--muted);
+  font-family: 'Syne', sans-serif;
+}
+
+.summary-divider {
+  width: 1px;
+  height: 32px;
+  background: var(--border);
+}
