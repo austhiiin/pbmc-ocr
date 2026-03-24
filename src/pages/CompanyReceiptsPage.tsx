@@ -132,7 +132,11 @@ const handleExcelExport = async (): Promise<void> => {
         onClear={clearFilters}
       />
 
-      <CompanyReceiptTable receipts={mergedReceipts} loading={loading} />
+      <CompanyReceiptTable
+  receipts={mergedReceipts}
+  loading={loading}
+  onRowClick={(r) => navigate(`/receipts/${r.id}`)}
+/>
     </MainLayout>
   );
 };

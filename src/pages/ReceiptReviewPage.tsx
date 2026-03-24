@@ -32,7 +32,7 @@ const ReceiptReviewPage: React.FC = () => {
           <div className="review-title-group">
             <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "4px" }}>
               <button
-                onClick={() => navigate("/dashboard")}
+                onClick={() => navigate(-1)}
                 style={{
                   background: "none", border: "none", cursor: "pointer",
                   color: "var(--muted)", display: "flex", alignItems: "center",

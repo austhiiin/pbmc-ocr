@@ -7,6 +7,7 @@ import {
   mockApproveReceipt,
   mockRejectReceipt,
 } from "../mock/receiptMock";
+import { useUploadQueue } from "../context/UploadQueueContext";
 
 interface UseReceiptReviewReturn {
   data:           ExtractedReceiptData | null;
@@ -29,6 +30,7 @@ interface UseReceiptReviewReturn {
 }
 
 export const useReceiptReview = (receiptId: string): UseReceiptReviewReturn => {
+  const { pendingReceipts } = useUploadQueue();
   const [data,    setData]    = useState<ExtractedReceiptData | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [saving,  setSaving]  = useState<boolean>(false);
@@ -42,9 +44,31 @@ export const useReceiptReview = (receiptId: string): UseReceiptReviewReturn => {
   const [lineItems,     setLineItems]     = useState<LineItem[]>([]);
 
   useEffect(() => {
-    const fetch = async () => {
-      setLoading(true);
-      try {
+  const fetch = async () => {
+    setLoading(true);
+    try {
+      if (receiptId.startsWith("new_")) {
+        const pending = pendingReceipts.find((r) => r.id === receiptId);
+        if (!pending) throw new Error("Receipt not found.");
+        const mapped: ExtractedReceiptData = {
+          receiptId:    pending.id,
+          imageUrl:     "",
+          extractedAt:  pending.timestamp,
+          merchant:     { value: pending.vendorParty || "—", confidence: "high",   source: "both" },
+          date:         { value: pending.date        || "—", confidence: "high",   source: "both" },
+          total:        { value: pending.totalAmount,        confidence: pending.confidenceLevel >= 85 ? "high" : pending.confidenceLevel >= 70 ? "low" : "failed", source: "both" },
+          tax:          { value: pending.vatAmount,          confidence: "low",    source: "both" },
+          paymentMethod:{ value: "—",                        confidence: "failed", source: "ai"   },
+          lineItems:    [],
+        };
+        setData(mapped);
+        setMerchant(mapped.merchant.value);
+        setDate(mapped.date.value);
+        setTotal(String(mapped.total.value));
+        setTax(String(mapped.tax.value));
+        setPaymentMethod(mapped.paymentMethod.value);
+        setLineItems([]);
+      } else {
         const result = await mockExtractReceipt(receiptId);
         setData(result);
         setMerchant(result.merchant.value);
@@ -53,14 +77,15 @@ export const useReceiptReview = (receiptId: string): UseReceiptReviewReturn => {
         setTax(String(result.tax.value));
         setPaymentMethod(result.paymentMethod.value);
         setLineItems(result.lineItems);
-      } catch {
-        toast.error("Failed to load receipt data.");
-      } finally {
-        setLoading(false);
       }
-    };
-    fetch();
-  }, [receiptId]);
+    } catch {
+      toast.error("Failed to load receipt data.");
+    } finally {
+      setLoading(false);
+    }
+  };
+  fetch();
+}, [receiptId, pendingReceipts]);
 
   const updateLineItem = (id: string, field: keyof LineItem, value: string | number): void => {
     setLineItems((prev) =>
