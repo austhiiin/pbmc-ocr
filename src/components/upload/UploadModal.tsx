@@ -7,6 +7,7 @@ import "../../styles/upload.css";
 interface UploadModalProps {
   file: File;
   uploading: boolean;
+  queueCount: number;
   onUpload: () => Promise<boolean>;
   onCancel: () => void;
 }
@@ -26,7 +27,7 @@ const formatFileType = (type: string): string => {
   return map[type] ?? type;
 };
 
-const UploadModal: React.FC<UploadModalProps> = ({ file, uploading, onUpload, onCancel }) => {
+const UploadModal: React.FC<UploadModalProps> = ({ file, uploading, queueCount, onUpload, onCancel }) => {
   const navigate = useNavigate();
   const { currentStep, processing, error, result, startProcessing, reset } = useProcessing();
   const isImage      = file.type.startsWith("image/");
@@ -52,9 +53,20 @@ const UploadModal: React.FC<UploadModalProps> = ({ file, uploading, onUpload, on
     <div className="upload-overlay" onClick={(e) => !isProcessing && e.target === e.currentTarget && onCancel()}>
       <div className="upload-modal">
         <div className="modal-header">
-          <h2 className="modal-title">
-            {isProcessing ? "AI Processing" : "Review & Upload"}
-          </h2>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+  <h2 className="modal-title">
+    {isProcessing ? "AI Processing" : "Review & Upload"}
+  </h2>
+  {queueCount > 0 && (
+    <span style={{
+      background: "var(--accent)", color: "white",
+      fontSize: 10, fontWeight: 700, fontFamily: "'Syne', sans-serif",
+      padding: "2px 7px", borderRadius: 20,
+    }}>
+      +{queueCount} queued
+    </span>
+  )}
+</div>
           {!isProcessing && (
             <button className="modal-close" onClick={onCancel} disabled={uploading}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">

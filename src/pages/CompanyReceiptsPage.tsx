@@ -4,7 +4,9 @@ import { toast } from "react-hot-toast";
 import MainLayout from "../components/layouts/MainLayout";
 import CompanyFilters from "../components/companies/CompanyFilters";
 import CompanyReceiptTable from "../components/companies/CompanyReceiptTable";
+import BulkUploadButton from "../components/companies/BulkUploadButton";
 import { useCompanyReceipts } from "../hooks/useCompanyReceipts";
+import { useBulkUpload } from "../hooks/useBulkUpload";
 import { exportToExcel, exportToGoogleSheets } from "../utils/exportUtils";
 import "../styles/companies.css";
 
@@ -26,18 +28,22 @@ const CompanyReceiptsPage: React.FC = () => {
     setSearch, setDateFrom, setDateTo, clearFilters,
   } = useCompanyReceipts(companyId);
 
-  const handleExcelExport = async (): Promise<void> => {
-    if (!filtered.length) { toast.error("No data to export."); return; }
-    setExporting(true);
-    try {
-      exportToExcel(filtered, company?.name ?? "Company");
-      toast.success(`Exported ${filtered.length} receipts to Excel.`);
-    } catch {
-      toast.error("Excel export failed.");
-    } finally {
-      setExporting(false);
-    }
-  };
+  const { pendingReceipts, handleFilesSelected } = useBulkUpload();
+
+  const mergedReceipts = [...pendingReceipts, ...filtered];
+
+const handleExcelExport = async (): Promise<void> => {
+  if (!filtered.length) { toast.error("No data to export."); return; }
+  setExporting(true);
+  try {
+    exportToExcel(filtered, company?.name ?? "Company");
+    toast.success(`Exported ${filtered.length} receipts to Excel.`);
+  } catch {
+    toast.error("Excel export failed.");
+  } finally {
+    setExporting(false);
+  }
+};
 
   const handleSheetsExport = async (): Promise<void> => {
     if (!filtered.length) { toast.error("No data to export."); return; }
@@ -77,6 +83,10 @@ const CompanyReceiptsPage: React.FC = () => {
             </span>
           )}
           <div className="export-group">
+            <BulkUploadButton
+              onFilesSelected={(files) => handleFilesSelected(files, companyId)}
+              disabled={loading}
+            />
             <button
               className="btn-export btn-export-excel"
               onClick={handleExcelExport}
@@ -117,7 +127,7 @@ const CompanyReceiptsPage: React.FC = () => {
         onClear={clearFilters}
       />
 
-      <CompanyReceiptTable receipts={filtered} loading={loading} />
+      <CompanyReceiptTable receipts={mergedReceipts} loading={loading} />
     </MainLayout>
   );
 };

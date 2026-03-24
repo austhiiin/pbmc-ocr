@@ -8,6 +8,7 @@ const MAX_SIZE_BYTES = MAX_SIZE_MB * 1024 * 1024;
 
 interface UseUploadReturn {
   selectedFile: File | null;
+  pendingFiles: File[];
   uploading: boolean;
   fileInputRef: React.RefObject<HTMLInputElement>;
   cameraInputRef: React.RefObject<HTMLInputElement>;
@@ -20,6 +21,7 @@ interface UseUploadReturn {
 
 export const useUpload = (): UseUploadReturn => {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [pendingFiles,  setPendingFiles]  = useState<File[]>([]);
   const [uploading, setUploading] = useState<boolean>(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
@@ -37,12 +39,14 @@ export const useUpload = (): UseUploadReturn => {
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (!validateFile(file)) return;
-    setSelectedFile(file);
-    e.target.value = "";
-  };
+  const files = Array.from(e.target.files ?? []);
+  if (!files.length) return;
+  const valid = files.filter(validateFile);
+  if (!valid.length) return;
+  setSelectedFile(valid[0]);
+  setPendingFiles(valid.slice(1));
+  e.target.value = "";
+};
 
   const handleUpload = async (): Promise<UploadResponse | null> => {
   if (!selectedFile) return null;
@@ -60,8 +64,13 @@ export const useUpload = (): UseUploadReturn => {
 };
 
   const handleClear = (): void => {
+  if (pendingFiles.length > 0) {
+    setSelectedFile(pendingFiles[0]);
+    setPendingFiles(pendingFiles.slice(1));
+  } else {
     setSelectedFile(null);
-  };
+  }
+};
 
   const triggerFileInput = (): void => {
     fileInputRef.current?.click();
@@ -73,6 +82,7 @@ export const useUpload = (): UseUploadReturn => {
 
   return {
     selectedFile,
+    pendingFiles,
     uploading,
     fileInputRef,
     cameraInputRef,

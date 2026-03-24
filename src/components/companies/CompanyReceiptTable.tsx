@@ -1,9 +1,13 @@
 import React from "react";
 import { CompanyReceipt } from "../../mock/companyMock";
+import ReceiptStatusBadge, { ReceiptStatus } from "./ReceiptStatusBadge";
+import { PendingReceipt } from "../../hooks/useBulkUpload";
 import "../../styles/companies.css";
 
+type TableReceipt = CompanyReceipt & { status?: ReceiptStatus; isNew?: boolean };
+
 interface CompanyReceiptTableProps {
-  receipts: CompanyReceipt[];
+  receipts: (CompanyReceipt | PendingReceipt)[];
   loading: boolean;
 }
 
@@ -17,9 +21,10 @@ const CompanyReceiptTable: React.FC<CompanyReceiptTableProps> = ({ receipts, loa
   return (
     <div className="table-container">
       <div className="table-scroll">
-        <table className="data-table receipt-table">
+        <table className="data-table receipt-table" style={{ minWidth: 1700 }}>
           <thead>
             <tr>
+              <th>STATUS</th>
               <th>TIMESTAMP</th>
               <th>FILE NAME</th>
               <th>DOCUMENT TYPE</th>
@@ -58,7 +63,7 @@ const CompanyReceiptTable: React.FC<CompanyReceiptTableProps> = ({ receipts, loa
               ))
             ) : receipts.length === 0 ? (
               <tr>
-                <td colSpan={23}>
+                <td colSpan={24}>
                   <div className="table-empty">
                     <div className="table-empty-icon">🧾</div>
                     <p>No receipts found</p>
@@ -66,55 +71,63 @@ const CompanyReceiptTable: React.FC<CompanyReceiptTableProps> = ({ receipts, loa
                 </td>
               </tr>
             ) : (
-              receipts.map((r) => (
-                <tr key={r.id}>
-                  <td className="muted-cell">{new Date(r.timestamp).toLocaleString("en-PH")}</td>
-                  <td style={{ fontWeight: 500 }}>{r.fileName}</td>
-                  <td>{r.documentType}</td>
+              receipts.map((r) => {
+                const rec = r as TableReceipt;
+                const status: ReceiptStatus = rec.status ?? "complete";
+                const isNew = rec.isNew ?? false;
+                return (
+                <tr key={rec.id} style={isNew ? { background: "var(--accent-dim)" } : undefined}>
                   <td>
-                    <span className={`conf-badge ${confClass(r.confidenceLevel)}`}>
-                      {r.confidenceLevel.toFixed(1)}%
+                    <ReceiptStatusBadge status={status} />
+                  </td>
+                  <td className="muted-cell">{new Date(rec.timestamp).toLocaleString("en-PH")}</td>
+                  <td style={{ fontWeight: 500 }}>{rec.fileName}</td>
+                  <td>{rec.documentType}</td>
+                  <td>
+                    <span className={`conf-badge ${confClass(rec.confidenceLevel)}`}>
+                      {rec.confidenceLevel > 0 ? `${rec.confidenceLevel.toFixed(1)}%` : "—"}
                     </span>
                   </td>
-                  <td>{r.date}</td>
-                  <td style={{ fontWeight: 500 }}>{r.vendorParty}</td>
-                  <td className="muted-cell">{r.tin}</td>
+                  <td>{rec.date || "—"}</td>
+                  <td style={{ fontWeight: 500 }}>{rec.vendorParty || "—"}</td>
+                  <td className="muted-cell">{rec.tin || "—"}</td>
                   <td>
-                    <span className={r.vatRegistered ? "bool-yes" : "bool-no"}>
-                      {r.vatRegistered ? "Yes" : "No"}
+                    <span className={rec.vatRegistered ? "bool-yes" : "bool-no"}>
+                      {rec.vatRegistered ? "Yes" : "No"}
                     </span>
                   </td>
-                  <td className="amount-cell">₱ {fmt(r.vatableSales)}</td>
-                  <td className="amount-cell">₱ {fmt(r.vatAmount)}</td>
-                  <td className="amount-cell">₱ {fmt(r.vatExempt)}</td>
-                  <td className="amount-cell" style={{ fontWeight: 600 }}>₱ {fmt(r.totalAmount)}</td>
-                  <td className="muted-cell">{r.currency}</td>
-                  <td>{r.expenseCategory}</td>
-                  <td className="muted-cell">{r.glAccount}</td>
-                  <td className="muted-cell">{r.debitAccount}</td>
-                  <td className="muted-cell">{r.creditAccount}</td>
+                  <td className="amount-cell">{rec.vatableSales > 0 ? `₱ ${fmt(rec.vatableSales)}` : "—"}</td>
+                  <td className="amount-cell">{rec.vatAmount > 0 ? `₱ ${fmt(rec.vatAmount)}` : "—"}</td>
+                  <td className="amount-cell">{rec.vatExempt > 0 ? `₱ ${fmt(rec.vatExempt)}` : "—"}</td>
+                  <td className="amount-cell" style={{ fontWeight: 600 }}>{rec.totalAmount > 0 ? `₱ ${fmt(rec.totalAmount)}` : "—"}</td>
+                  <td className="muted-cell">{rec.currency}</td>
+                  <td>{rec.expenseCategory || "—"}</td>
+                  <td className="muted-cell">{rec.glAccount || "—"}</td>
+                  <td className="muted-cell">{rec.debitAccount || "—"}</td>
+                  <td className="muted-cell">{rec.creditAccount || "—"}</td>
                   <td>
-                    <span className={r.vatClaimable ? "bool-yes" : "bool-no"}>
-                      {r.vatClaimable ? "Yes" : "No"}
+                    <span className={rec.vatClaimable ? "bool-yes" : "bool-no"}>
+                      {rec.vatClaimable ? "Yes" : "No"}
                     </span>
                   </td>
                   <td>
-                    <span className={`review-pill ${r.requiresReview ? "review-yes" : "review-no"}`}>
-                      {r.requiresReview ? "Yes" : "No"}
+                    <span className={`review-pill ${rec.requiresReview ? "review-yes" : "review-no"}`}>
+                      {rec.requiresReview ? "Yes" : "No"}
                     </span>
                   </td>
-                  <td className="muted-cell">{r.reviewReason || "—"}</td>
+                  <td className="muted-cell">{rec.reviewReason || "—"}</td>
                   <td>
-                    {r.anomalies ? (
-                      <span className="anomaly-cell">⚠ {r.anomalies}</span>
+                    {rec.anomalies ? (
+                      <span className="anomaly-cell">⚠ {rec.anomalies}</span>
                     ) : (
                       <span className="muted-cell">—</span>
                     )}
                   </td>
-                  <td className="muted-cell">{r.modelUsed}</td>
-                  <td className="amount-cell">${r.costUsd.toFixed(4)}</td>
+                  <td className="muted-cell">{rec.modelUsed || "—"}</td>
+                  <td className="amount-cell">{rec.costUsd > 0 ? `$${rec.costUsd.toFixed(4)}` : "—"}</td>
                 </tr>
-              ))
+                );
+              })
             )}
           </tbody>
         </table>

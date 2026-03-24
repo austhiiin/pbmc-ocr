@@ -30,6 +30,7 @@ const FloatingUploadButton: React.FC = () => {
 
   const {
     selectedFile,
+    pendingFiles,
     uploading,
     fileInputRef,
     cameraInputRef,
@@ -59,20 +60,21 @@ const FloatingUploadButton: React.FC = () => {
     <>
       {/* Hidden file inputs */}
       <input
-        ref={fileInputRef}
-        type="file"
-        accept="image/jpeg,image/png,application/pdf"
-        style={{ display: "none" }}
-        onChange={handleFileChange}
-      />
-      <input
-        ref={cameraInputRef}
-        type="file"
-        accept="image/jpeg,image/png"
-        capture="environment"
-        style={{ display: "none" }}
-        onChange={handleFileChange}
-      />
+  ref={fileInputRef}
+  type="file"
+  accept="image/jpeg,image/png,application/pdf"
+  multiple
+  style={{ display: "none" }}
+  onChange={handleFileChange}
+/>
+<input
+  ref={cameraInputRef}
+  type="file"
+  accept="image/jpeg,image/png"
+  capture="environment"
+  style={{ display: "none" }}
+  onChange={handleFileChange}
+/>
 
       {/* Click outside to close */}
       {isOpen && (
@@ -104,13 +106,14 @@ const FloatingUploadButton: React.FC = () => {
 
       {/* Upload Modal */}
       {selectedFile && (
-        <UploadModal
-          file={selectedFile}
-          uploading={uploading}
-          onUpload={handleModalUpload}
-          onCancel={handleClear}
-        />
-      )}
+  <UploadModal
+    file={selectedFile}
+    uploading={uploading}
+    queueCount={pendingFiles.length}
+    onUpload={handleModalUpload}
+    onCancel={handleClear}
+  />
+)}
     </>
   );
 };
