@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import UploadModal from "./UploadModal";
 import { useUpload } from "../../hooks/useUpload";
-import { toast } from "react-hot-toast";
 import "../../styles/upload.css";
 
 const PlusIcon: React.FC = () => (
@@ -49,11 +48,7 @@ const FloatingUploadButton: React.FC = () => {
 
   const handleModalUpload = async (): Promise<boolean> => {
   const result = await handleUpload();
-  if (result !== null) {
-    toast.success("Receipt uploaded successfully!");
-    return true;
-  }
-  return false;
+  return result !== null;
 };
 
   return (
