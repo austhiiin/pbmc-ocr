@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import MainLayout from "../components/layouts/MainLayout";
 import ReceiptImageViewer from "../components/receipt/ReceiptImageViewer";
@@ -17,16 +17,101 @@ const ReceiptReviewPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const receiptId = id ?? "";
+  const [isEditMode, setIsEditMode] = useState(false);
 
   const {
     data, loading, saving,
-    merchant, date, total, tax, paymentMethod, lineItems,
+    correctedAt, correctedBy,
+    merchant, date, total, tax, paymentMethod,
+    documentType, vendorParty, tin, currency,
+    vatRegistered, vatClaimable,
+    vatableSales, vatAmount, vatExempt,
+    expenseCategory, glAccount, debitAccount, creditAccount,
+    lineItems,
     setMerchant, setDate, setTotal, setTax, setPaymentMethod,
-    updateLineItem, handleApprove, handleReject,
+    setDocumentType, setVendorParty, setTin, setCurrency,
+    setVatRegistered, setVatClaimable,
+    setVatableSales, setVatAmount, setVatExempt,
+    setExpenseCategory, setGlAccount, setDebitAccount, setCreditAccount,
+    updateLineItem, handleApprove, handleReject, handleCorrection,
   } = useReceiptReview(receiptId);
 
+  const handleAiExtract = async () => {
+    try {
+      const prompt = `You are a receipt data extraction assistant. Extract the following fields from this receipt data and return ONLY a JSON object with these exact keys, no explanation:
+merchant, vendorParty, date (YYYY-MM-DD), documentType, paymentMethod, tin, currency, vatRegistered (true/false), vatClaimable (true/false), total (number), tax (number), vatableSales (number), vatAmount (number), vatExempt (number), expenseCategory, glAccount, debitAccount, creditAccount.
+
+Current extracted data:
+- Merchant: ${merchant}
+- Vendor/Party: ${vendorParty}
+- Date: ${date}
+- Document Type: ${documentType}
+- Payment Method: ${paymentMethod}
+- TIN: ${tin}
+- Currency: ${currency}
+- VAT Registered: ${vatRegistered}
+- VAT Claimable: ${vatClaimable}
+- Total: ${total}
+- Tax: ${tax}
+- Vatable Sales: ${vatableSales}
+- VAT Amount: ${vatAmount}
+- VAT Exempt: ${vatExempt}
+- Expense Category: ${expenseCategory}
+- GL Account: ${glAccount}
+- Debit Account: ${debitAccount}
+- Credit Account: ${creditAccount}
+
+Please verify, correct any obvious errors, and return the corrected JSON.`;
+
+      const response = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-20250514",
+          max_tokens: 1000,
+          messages: [{ role: "user", content: prompt }],
+        }),
+      });
+
+      const result = await response.json();
+      const text = result.content?.find((c: { type: string }) => c.type === "text")?.text ?? "";
+      const clean = text.replace(/```json|```/g, "").trim();
+      const parsed = JSON.parse(clean);
+
+      if (parsed.merchant)        setMerchant(parsed.merchant);
+      if (parsed.vendorParty)     setVendorParty(parsed.vendorParty);
+      if (parsed.date)            setDate(parsed.date);
+      if (parsed.documentType)    setDocumentType(parsed.documentType);
+      if (parsed.paymentMethod)   setPaymentMethod(parsed.paymentMethod);
+      if (parsed.tin)             setTin(parsed.tin);
+      if (parsed.currency)        setCurrency(parsed.currency);
+      if (parsed.vatRegistered !== undefined) setVatRegistered(parsed.vatRegistered);
+      if (parsed.vatClaimable  !== undefined) setVatClaimable(parsed.vatClaimable);
+      if (parsed.total         !== undefined) setTotal(String(parsed.total));
+      if (parsed.tax           !== undefined) setTax(String(parsed.tax));
+      if (parsed.vatableSales  !== undefined) setVatableSales(String(parsed.vatableSales));
+      if (parsed.vatAmount     !== undefined) setVatAmount(String(parsed.vatAmount));
+      if (parsed.vatExempt     !== undefined) setVatExempt(String(parsed.vatExempt));
+      if (parsed.expenseCategory) setExpenseCategory(parsed.expenseCategory);
+      if (parsed.glAccount)       setGlAccount(parsed.glAccount);
+      if (parsed.debitAccount)    setDebitAccount(parsed.debitAccount);
+      if (parsed.creditAccount)   setCreditAccount(parsed.creditAccount);
+    } catch (e) {
+      console.error("AI extraction failed", e);
+    }
+  };
+
+  const handleSaveCorrections = async () => {
+    await handleCorrection([], "manual");
+    setIsEditMode(false);
+  };
+
+  const handleCancelCorrections = () => {
+    setIsEditMode(false);
+  };
+
   return (
-    <MainLayout activePage="dashboard">
+    <MainLayout activePage="companies">
       <div className="review-page">
         <div className="review-topbar">
           <div className="review-title-group">
@@ -48,6 +133,11 @@ const ReceiptReviewPage: React.FC = () => {
             <p className="review-subtitle">
               Review and correct AI-extracted data before saving
             </p>
+            {correctedAt && (
+              <p style={{ fontSize: 11, color: "var(--muted)", marginTop: 4 }}>
+                ✎ Corrected by <strong>{correctedBy}</strong> at {new Date(correctedAt).toLocaleString("en-PH")}
+              </p>
+            )}
           </div>
         </div>
 
@@ -59,17 +149,45 @@ const ReceiptReviewPage: React.FC = () => {
           <ReceiptDataEditor
             data={data}
             loading={loading}
+            isEditMode={isEditMode}
+            onAiExtract={handleAiExtract}
             merchant={merchant}
             date={date}
             total={total}
             tax={tax}
             paymentMethod={paymentMethod}
+            documentType={documentType}
+            vendorParty={vendorParty}
+            tin={tin}
+            currency={currency}
+            vatRegistered={vatRegistered}
+            vatClaimable={vatClaimable}
+            vatableSales={vatableSales}
+            vatAmount={vatAmount}
+            vatExempt={vatExempt}
+            expenseCategory={expenseCategory}
+            glAccount={glAccount}
+            debitAccount={debitAccount}
+            creditAccount={creditAccount}
             lineItems={lineItems}
             setMerchant={setMerchant}
             setDate={setDate}
             setTotal={setTotal}
             setTax={setTax}
             setPaymentMethod={setPaymentMethod}
+            setDocumentType={setDocumentType}
+            setVendorParty={setVendorParty}
+            setTin={setTin}
+            setCurrency={setCurrency}
+            setVatRegistered={setVatRegistered}
+            setVatClaimable={setVatClaimable}
+            setVatableSales={setVatableSales}
+            setVatAmount={setVatAmount}
+            setVatExempt={setVatExempt}
+            setExpenseCategory={setExpenseCategory}
+            setGlAccount={setGlAccount}
+            setDebitAccount={setDebitAccount}
+            setCreditAccount={setCreditAccount}
             updateLineItem={updateLineItem}
           />
         </div>
@@ -78,8 +196,12 @@ const ReceiptReviewPage: React.FC = () => {
           <ReceiptReviewActions
             lineItems={lineItems}
             saving={saving}
+            isEditMode={isEditMode}
             onApprove={handleApprove}
             onReject={handleReject}
+            onCorrect={() => setIsEditMode(true)}
+            onSaveCorrections={handleSaveCorrections}
+            onCancelCorrections={handleCancelCorrections}
           />
         )}
       </div>
@@ -87,4 +209,4 @@ const ReceiptReviewPage: React.FC = () => {
   );
 };
 
-export default ReceiptReviewPage;   
+export default ReceiptReviewPage;

@@ -87,3 +87,18 @@ const CORRECTIONS_DATA = generateCorrections(60);
 
 export const mockGetCorrections = (): Promise<CorrectionEntry[]> =>
   new Promise((resolve) => setTimeout(() => resolve(CORRECTIONS_DATA), 600));
+
+export const mockAddCorrection = (
+  entry: Omit<CorrectionEntry, "id">
+): Promise<CorrectionEntry> => {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      const newEntry: CorrectionEntry = {
+        ...entry,
+        id: `corr_${Date.now()}_${Math.random().toString(36).slice(2)}`,
+      };
+      CORRECTIONS_DATA.push(newEntry);
+      resolve(newEntry);
+    }, 300);
+  });
+};

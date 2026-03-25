@@ -5,15 +5,23 @@ import "../../styles/receipt.css";
 interface ReceiptReviewActionsProps {
   lineItems: LineItem[];
   saving: boolean;
+  isEditMode: boolean;
   onApprove: () => void;
   onReject: () => void;
+  onCorrect: () => void;
+  onSaveCorrections: () => void;
+  onCancelCorrections: () => void;
 }
 
 const ReceiptReviewActions: React.FC<ReceiptReviewActionsProps> = ({
   lineItems,
   saving,
+  isEditMode,
   onApprove,
   onReject,
+  onCorrect,
+  onSaveCorrections,
+  onCancelCorrections,
 }) => {
   const lowCount    = lineItems.filter((i) => i.confidence === "low").length;
   const failedCount = lineItems.filter((i) => i.confidence === "failed").length;
@@ -43,16 +51,50 @@ const ReceiptReviewActions: React.FC<ReceiptReviewActionsProps> = ({
       </div>
 
       <div className="actions-btns">
-        <button className="btn-reject" onClick={onReject} disabled={saving}>
-          Reject
-        </button>
-        <button className="btn-approve" onClick={onApprove} disabled={saving}>
-          {saving ? (
-            <><span className="upload-spinner" /> Saving...</>
-          ) : (
-            "Approve & Save"
-          )}
-        </button>
+        {isEditMode ? (
+          <>
+            <button
+              className="btn-reject"
+              onClick={onCancelCorrections}
+              disabled={saving}
+              style={{ background: "var(--surface)", color: "var(--muted)", borderColor: "var(--border)" }}
+            >
+              Cancel
+            </button>
+            <button
+              className="btn-approve"
+              onClick={onSaveCorrections}
+              disabled={saving}
+            >
+              {saving ? (
+                <><span className="upload-spinner" /> Saving...</>
+              ) : (
+                "Save Corrections"
+              )}
+            </button>
+          </>
+        ) : (
+          <>
+            <button
+              className="btn-reject"
+              onClick={onCorrect}
+              disabled={saving}
+              style={{ background: "var(--surface)", color: "var(--text)", borderColor: "var(--border)" }}
+            >
+              ✎ Request Correction
+            </button>
+            <button className="btn-reject" onClick={onReject} disabled={saving}>
+              Reject
+            </button>
+            <button className="btn-approve" onClick={onApprove} disabled={saving}>
+              {saving ? (
+                <><span className="upload-spinner" /> Saving...</>
+              ) : (
+                "Approve & Save"
+              )}
+            </button>
+          </>
+        )}
       </div>
     </div>
   );

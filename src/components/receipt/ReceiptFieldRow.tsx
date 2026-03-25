@@ -8,6 +8,7 @@ interface ReceiptFieldRowProps {
   confidence: ConfidenceLevel;
   source: ExtractionSource;
   type?: "text" | "date" | "number";
+  disabled?: boolean;
   onChange: (value: string) => void;
 }
 
@@ -29,6 +30,7 @@ const ReceiptFieldRow: React.FC<ReceiptFieldRowProps> = ({
   confidence,
   source,
   type = "text",
+  disabled = false,
   onChange,
 }) => {
   return (
@@ -48,6 +50,8 @@ const ReceiptFieldRow: React.FC<ReceiptFieldRowProps> = ({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={confidence === "failed" ? "Could not extract — enter manually" : ""}
+        disabled={disabled}
+        style={{ opacity: disabled ? 0.6 : 1, cursor: disabled ? "not-allowed" : "text" }}
       />
       <span className="field-source">
         <span className="source-dot" />
