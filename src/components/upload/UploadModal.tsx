@@ -51,7 +51,7 @@ const UploadModal: React.FC<UploadModalProps> = ({ file, uploading, queueCount, 
   }, [result]);
 
   const handleUploadAndProcess = async (): Promise<void> => {
-    setStep("processing");
+    setStep("success");
     const success = await onUpload();
     if (success) await startProcessing();
   };
@@ -231,12 +231,12 @@ const UploadModal: React.FC<UploadModalProps> = ({ file, uploading, queueCount, 
                   Back
                 </button>
                 <button className="btn-upload" onClick={handleUploadAndProcess} disabled={uploading}>
-                  {uploading ? (
-                    <><span className="upload-spinner" /> Uploading...</>
-                  ) : (
-                    "Upload Receipt"
-                  )}
-                </button>
+  {uploading ? (
+    <><span className="upload-spinner" /> Uploading...</>
+  ) : (
+    "Upload Receipt"
+  )}
+</button>
               </div>
             </>
           )}
